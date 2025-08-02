@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+.env.*
+
+# Build
+/dist
+/build
+
+# Editor directories and files
+.vscode/
+.idea/
+.DS_Store
