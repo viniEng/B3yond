@@ -43,7 +43,7 @@ export const Navbar: React.FC = () => {
       <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
 
         {/* Grupo: Logo + Links */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 8, ml: 6, }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 8, ml: 4, mr: 4 }}>
           <img src="/b3-negativo.svg" alt="Logo" style={{ height: 70 }} />
 
           <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 6 }}>
