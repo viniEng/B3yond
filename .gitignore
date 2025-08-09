@@ -3,4 +3,4 @@
 **/build
 .env
 *.log
-backend/package-lock.json
+**/package-lock.json
