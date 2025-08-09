@@ -64,8 +64,15 @@ services:
     build: ./frontend
     ports:
       - '5173:5173'
+    volumes:
+      - ./frontend:/app              # monta o código
+      - /app/node_modules            # volume anônimo para node_modules
     depends_on:
       - backend
+    environment:
+      # no Windows/WSL ajuda o Vite ver mudanças
+      CHOKIDAR_USEPOLLING: "true"
+    command: sh -lc "npm install && npm run dev -- --host 0.0.0.0"
 
 volumes:
   pgdata:
