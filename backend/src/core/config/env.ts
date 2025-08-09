@@ -11,11 +11,7 @@ const envSchema = z.object({
   POSTGRES_USER: z.string(),
   POSTGRES_PASSWORD: z.string(),
   POSTGRES_DB: z.string(),
-  SEQUELIZE_LOGGING: z
-    .string()
-    .optional()
-    .transform((val) => val === 'true')
-    .default(false),
+  SEQUELIZE_LOGGING: z.coerce.boolean().default(false) // agora é boolean coerced
 });
 
 export const env = envSchema.parse(process.env);
