@@ -1,62 +1,154 @@
-# B3yond Monorepo
+# B3yond
 
-Repositório monorepo contendo frontend em React, backend em Node.js/Express com arquitetura Monólito Modular e serviço [Misskey](https://misskey-hub.net/) para funcionalidades sociais.
+Este repositório sobe **frontend (Vite/React)**, **backend (Node/Express/Sequelize)** e **Misskey** (rede social para posts/curtidas) com **PostgreSQL** e **Redis**, tudo via **Docker Compose**.
 
-## ADRs
-- **ADR-01**: Backend em arquitetura Monólito Modular, com módulos de domínio distintos e baixo acoplamento.
-- **ADR-02**: Stack React no frontend e Node.js + Express no backend, comunicação via REST. Todos os serviços containerizados com Docker. Banco de dados PostgreSQL usando Sequelize. Testes unitários com Vitest.
+## Stack
 
-## Pré-requisitos
-- [Docker](https://www.docker.com/) e [Docker Compose](https://docs.docker.com/compose/)
-- [Make](https://www.gnu.org/software/make/)
+- Frontend: React (Vite) — porta **5173**
+- Backend: Node + Express + Sequelize — porta **3000**
+- Misskey: microblog federado — porta **3001**
+- DBs: Postgres (app) + Postgres (Misskey) + Redis (Misskey)
 
-## Como rodar
-1. Copie os arquivos de exemplo de variáveis de ambiente:
-   ```bash
-   cp .env.example .env
-   cp misskey/.env.example misskey/.env
-   ```
-2. Suba os serviços:
-   ```bash
-   make up
-   ```
-3. Execute migrações e seeders do backend:
-   ```bash
-   make migrate
-   make seed
-   ```
+---
 
-### Acessos
-- Backend: http://localhost:3000/health
-- Misskey: http://localhost:3001
-- Frontend: http://localhost:5173 (porta padrão de desenvolvimento)
+## 1) Pré-requisitos
 
-### Comandos úteis
-- `make logs` – logs do backend
-- `make migrate` – executa migrações
-- `make seed` – executa seeders
-- `make test` – roda testes unitários
+- Docker Desktop (Win/Mac) ou Docker Engine + Compose (Linux)
+- Git
+- Portas livres: **3000**, **3001**, **5173**, **5432**
 
-## Padrões de módulos
-O backend segue o padrão de **Monólito Modular** onde cada módulo em `src/modules/*` expõe somente sua API pública. Importações entre módulos devem passar por essas interfaces públicas garantindo contratos internos claros.
+---
 
-## Estrutura do Backend
-```
-backend/
-├─ src/
-│  ├─ core/               # infraestrutura transversal
-│  ├─ modules/            # módulos de domínio
-│  └─ routes.ts           # agrega rotas públicas
-├─ tests/                 # testes unitários (Vitest)
-├─ Dockerfile
-├─ package.json
-├─ tsconfig.json
-└─ vitest.config.ts
+## 2) Clonar e entrar
+
+```bash
+git clone https://github.com/viniEng/B3yond.git
+cd B3yond
+````
+
+---
+
+## 3) Variáveis de ambiente
+
+Copiar exemplos para arquivos reais:
+
+### Windows (cmd)
+
+```cmd
+copy .env.example .env
+copy misskey\.env.example misskey\.env
 ```
 
-### Rotas iniciais
-- `GET /health` – healthcheck
-- `GET /v1/users` – lista usuários (mock via Sequelize)
+### Linux/Mac
 
-## Cobertura de testes
-Os testes são executados com Vitest e exigem cobertura mínima de 80% (configurada em `vitest.config.ts`).
+```bash
+cp .env.example .env
+cp misskey/.env.example misskey/.env
+```
+
+Edite **.env** (raiz) com as credenciais do backend (valores de dev já funcionam):
+
+```env
+POSTGRES_USER=app
+POSTGRES_PASSWORD=app_pass
+POSTGRES_DB=app_db
+NODE_ENV=production
+PORT=3000
+```
+---
+
+## 4) Subir a stack
+
+```bash
+docker compose up -d --build
+```
+
+Ver logs do Misskey (primeira subida):
+
+```bash
+docker compose logs -f misskey
+```
+
+Procure por:
+`Now listening on port 3000 on http://localhost:3001`
+
+---
+
+## 6) Migrar bancos (1ª vez)
+
+### Backend (Sequelize)
+
+```bash
+docker compose exec backend npm run db:migrate
+docker compose exec backend npm run db:seed
+```
+
+### Misskey (opcional, normalmente roda sozinho)
+
+```bash
+docker compose run --rm misskey pnpm run init
+```
+
+---
+
+## 7) URLs
+
+* Frontend: **[http://localhost:5173](http://localhost:5173)**
+* API: **[http://localhost:3000](http://localhost:3000)**
+* Misskey: **[http://localhost:3001](http://localhost:3001)** (assistente de configuração abrirá; crie o usuário administrador)
+
+> Se `localhost` não abrir, use **[http://127.0.0.1\:PORTA](http://127.0.0.1:PORTA)**.
+
+---
+
+## 8) Comandos úteis
+
+```bash
+# status e logs
+docker compose ps
+docker compose logs -f backend
+docker compose logs -f misskey
+docker compose logs -f frontend
+docker compose logs -f db
+
+# reiniciar serviço
+docker compose restart misskey
+
+# rebuild sem cache
+docker compose build --no-cache
+docker compose up -d --build --no-cache --pull always
+
+# parar tudo
+docker compose down
+
+# parar e APAGAR volumes/dados (cuidado!)
+docker compose down -v
+
+# limpeza de cache e imagens antigas
+docker builder prune -f
+docker system prune -f
+# (pesado)
+docker system prune -a --volumes -f
+```
+
+---
+
+## 9) Estrutura do repositório (resumo)
+
+```
+B3yond/
+├─ backend/
+│  ├─ src/                  # código da API
+│  ├─ tests/                # testes (vitest)
+│  ├─ Dockerfile
+│  ├─ package.json
+│  └─ tsconfig.json
+├─ frontend/
+│  └─ ...                   # app Vite/React
+├─ misskey/
+│  ├─ .env                  # env do Misskey
+│  └─ .config/default.yml   # config do Misskey
+├─ docker-compose.yml
+├─ .env                     # env do backend
+└─ README.md
+```

@@ -1,12 +1,12 @@
-FROM node:20
+FROM node:20-alpine
 
 WORKDIR /app
 
-# Copie tudo antes de instalar
-COPY . .
+COPY package*.json ./
 
-# Agora sim: instalar dependências
 RUN npm install
+
+COPY . .
 
 EXPOSE 5173
 
