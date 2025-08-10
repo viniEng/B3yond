@@ -1,7 +1,7 @@
 # misskey/.config/default.yml
-url: "http://localhost:3001"
+url: "http://127.0.0.1:3001"
 port: 3000
-hostname: "localhost"
+hostname: "127.0.0.1"
 id: "aid"    
 
 db:
