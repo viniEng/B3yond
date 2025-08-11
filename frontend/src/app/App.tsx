@@ -1,17 +1,12 @@
-import { BrowserRouter } from 'react-router-dom';
-import { ThemeProvider, CssBaseline } from '@mui/material';
-import { Navbar } from '../shared/components/Navbar';
-import AppRoutes from './routes';
-import theme from './theme';
+import { RouterProvider } from 'react-router-dom';
+import { router } from './routes';
+import { AuthProvider } from '../features/auth';
+import '../shared/style.css'; // opcional
 
-export const App = () => (
-  <ThemeProvider theme={theme}>
-    <CssBaseline />
-    <BrowserRouter>
-      <Navbar />
-      <AppRoutes />
-    </BrowserRouter>
-  </ThemeProvider>
-);
-
-export default App;
+export default function App() {
+  return (
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  );
+}
