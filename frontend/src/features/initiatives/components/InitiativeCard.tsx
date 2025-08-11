@@ -1,8 +1,9 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, IconButton } from '@mui/material';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import { UserHeader } from '../UserHeader';
-import { CategoryTag } from '../CategoryTag';
+import { UserHeader } from '../../../shared/components/UserHeader';
+import { CategoryTag } from '../../../shared/components/CategoryTag'; 
+import { TextContent } from '../../../shared/components/TextContent';
 
 interface InitiativeCardProps {
   avatarUrl: string;
@@ -25,21 +26,15 @@ export const InitiativeCard: React.FC<InitiativeCardProps> = ({
 }) => {
   return (
     <Card 
-      sx={{ display: 'flex', alignItems: 'center', p: 2, cursor: 'pointer' }}
+      sx={{ display: 'flex', alignItems: 'center', p: 2, cursor: 'pointer', boxShadow: 2 }}
       onClick={onClick}
     >
       <CardContent sx={{ flex: 1 }}>
         <UserHeader avatarUrl={avatarUrl} name={name} username={username} />
         
-        <Typography variant="h6" sx={{ mt: 2, fontWeight: 'bold' }}>
-          {title}
-        </Typography>
+        <TextContent title={title} description={description} />
 
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          {description}
-        </Typography>
-
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
           {categories.map((cat) => (
             <CategoryTag key={cat} label={cat} />
           ))}
