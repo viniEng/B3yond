@@ -9,8 +9,24 @@ export type User = {
 };
 export type MeResponse = { user: User | null };
 
-export function me() {
-  return api<MeResponse>('/auth/me');
+export async function apiMe() {
+  return api<{ user: any; needsOnboarding: boolean; flags?: { isInnovation: boolean } }>(
+    '/auth/me'
+  );
+}
+
+export async function apiProfileOptions() {
+  return api<{ setores: Array<{ id: string; nome: string; slug: string }> }>(
+    '/profile/options'
+  );
+}
+
+export async function apiSaveProfile(input: { nome: string; email: string; setorId: string }) {
+  return api<{ user: any }>('/profile', {
+    method: 'POST',
+    json: true,
+    body: JSON.stringify(input),
+  });
 }
 
 export function logout() {

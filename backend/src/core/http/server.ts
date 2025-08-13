@@ -5,6 +5,8 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';            // <—
 import { env } from '../config/env';
 import { authRouter } from '../../modules/auth/auth.routes';
+import { profileRouter } from '../../modules/profile/http/routes';
+
 
 const app = express();
 app.use(express.json());
@@ -14,6 +16,8 @@ app.use(helmet());
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 app.use('/auth', authRouter);
+
+app.use('/profile', profileRouter);
 
 app.listen(env.PORT, () => {
   console.log(`API on ${env.API_ORIGIN}`);

@@ -21,11 +21,24 @@ authRouter.get('/me', async (req, res) => {
   if (!payload?.sub) return res.status(401).json({ error: 'unauthorized' });
 
   const [rows]: any = await sequelize.query(
-    `select id, nome, email, ativo, criado_em from usuario where id=$1 limit 1`,
+    `select u.id, u.nome, u.email, u.setor_id,
+            s.slug as setor_slug, s.nome as setor_nome
+       from usuario u
+       left join setor s on s.id = u.setor_id
+      where u.id = $1
+      limit 1`,
     { bind: [payload.sub] }
   );
+
   const me = rows?.[0] ?? null;
-  res.json({ user: me });
+  const needsOnboarding = !me || !me.nome || !me.email || !me.setor_id;
+
+  res.json({
+    user: me,
+    needsOnboarding,
+    // atalho útil para o front (navbar “Inovação” etc.)
+    flags: { isInnovation: me?.setor_slug === 'inovacao' }
+  });
 });
 
 authRouter.post('/logout', (_req, res) => {

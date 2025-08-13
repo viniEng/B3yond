@@ -1,16 +1,32 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { useAuth } from '../features/auth';
-import AppHome from './screens/AppHome';
-
-function Guarded() {
-  const { user } = useAuth();
-  if (user === undefined) return <p>Carregando…</p>;
-  if (!user) return <Navigate to="/auth" replace />;
-  return <AppHome />;
-}
+import RootLayout from './RootLayout';
+import LoginPage from '../features/auth/pages/Login';
+import HomePage from './screens/AppHome';
+import ProfilePage from '../features/profile/pages/ProfilePage';
+import RequireAuth from '../features/auth/components/RequireAuth';
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/app" replace /> },
-  { path: '/auth', lazy: async () => ({ Component: (await import('../features/auth')).AuthPage }) },
-  { path: '/app', element: <Guarded /> },
+  {
+    element: <RootLayout />,
+    children: [
+      { path: '/', element: <Navigate to="/app" replace /> },
+      { path: '/login', element: <LoginPage /> },
+      {
+        path: '/app',
+        element: (
+          <RequireAuth>
+            <HomePage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/profile',
+        element: (
+          <RequireAuth>
+            <ProfilePage />
+          </RequireAuth>
+        ),
+      },
+    ],
+  },
 ]);

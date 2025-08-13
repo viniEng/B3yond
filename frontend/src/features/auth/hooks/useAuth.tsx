@@ -1,42 +1,64 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import * as auth from '../services/auth.api';
+// src/features/auth/hooks/useAuth.tsx
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { api } from '../../../shared/http/client';
 
-type Ctx = {
-  user: auth.User | null | undefined; // undefined = carregando
-  refresh: () => Promise<void>;
-  signOut: () => Promise<void>;
+type User = {
+  id: string;
+  nome: string | null;
+  email: string | null;
+  ativo: boolean;
+  criado_em: string;
 };
 
-const AuthCtx = createContext<Ctx | null>(null);
+type AuthCtx = {
+  user: User | null;
+  loading: boolean;
+  loginWithMisskey: () => Promise<void>;
+  logout: () => Promise<void>;
+};
+
+const Ctx = createContext<AuthCtx | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<Ctx['user']>(undefined);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const refresh = async () => {
-    try {
-      const r = await auth.me();
-      setUser(r.user);
-    } catch {
-      setUser(null);
-    }
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      try {
+        const me = await api.get<{ user: User }>('/auth/me');
+        if (!cancel) setUser(me.user);
+      } catch {
+        if (!cancel) setUser(null);
+      } finally {
+        if (!cancel) setLoading(false);
+      }
+    })();
+    return () => { cancel = true; };
+  }, []);
+
+  const loginWithMisskey = async () => {
+    const r = await api.post<{ url: string; sessionId: string }>('/auth/misskey/start', {});
+    // redireciona p/ MiAuth (mesma aba = cookie SameSite=Lax ok)
+    window.location.assign(r.url);
   };
 
-  const signOut = async () => {
-    await auth.logout();
+  const logout = async () => {
+    await api.post('/auth/logout', {});
     setUser(null);
   };
 
-  useEffect(() => { void refresh(); }, []);
-
-  return (
-    <AuthCtx.Provider value={{ user, refresh, signOut }}>
-      {children}
-    </AuthCtx.Provider>
+  const value = useMemo(
+    () => ({ user, loading, loginWithMisskey, logout }),
+    [user, loading]
   );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthCtx);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error('useAuth deve estar dentro do <AuthProvider>');
   return ctx;
 }
