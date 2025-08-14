@@ -67,7 +67,7 @@ export const InitivativePage = () => {
       <PageHeader />
 
       <Container maxWidth={false} sx={{ px: { xs: 2, sm: 5, md: 8 }, mt: 6 }}>
-        <Grid container spacing={2}>
+        <Grid container spacing={5}>
           {/* Coluna Esquerda */}
           <Grid item xs={12} md={8}>
             <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder='Procurar iniciativas...' />
@@ -90,6 +90,7 @@ export const InitivativePage = () => {
                 borderRadius: 5,
                 pl: 3,
                 pr: 3,
+                mb:6,
                 '&:hover': { backgroundColor: '#e6c14f' },
               }}
             >
