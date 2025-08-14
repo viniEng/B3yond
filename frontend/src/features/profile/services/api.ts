@@ -1,16 +1,29 @@
 import { api } from '../../../shared/http/client';
 
-export type Setor = { id: string; nome: string; slug: string };
-export type MyProfile = { id: string; nome: string; email: string | null; setor_id: string | null };
+export type Profile = {
+  id: string;
+  nome: string;
+  email: string | null;
+  setorId: string | null;
+};
 
-export const getProfileOptions = () =>
-  api<{ setores: Setor[] }>('/profile/options');
+export type Sector = { id: string; nome: string; slug: string };
 
-export const getMyProfile = () =>
-  api<{ profile: MyProfile | null }>('/profile');
+export async function getProfile(): Promise<Profile | null> {
+  const r = await api.get<{ profile: Profile | null }>('/profile');
+  return r.profile;
+}
 
-export const saveMyProfile = (data: { nome: string; email: string; setorId?: string | null }) =>
-  api<{ ok: boolean; profile: MyProfile }>('/profile', {
-    method: 'POST',
-    json: data,
-  });
+export async function saveProfile(input: {
+  nome: string;
+  email: string;
+  setorId: string | null;
+}): Promise<Profile> {
+  const r = await api.post<{ profile: Profile }>('/profile', input);
+  return r.profile;
+}
+
+export async function getOptions(): Promise<{ sectors: Sector[] }> {
+  // backend retorna { sectors: Sector[] }
+  return await api.get<{ sectors: Sector[] }>('/profile/options');
+}

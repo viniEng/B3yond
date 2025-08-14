@@ -1,119 +1,174 @@
-// src/features/profile/pages/ProfilePage.tsx
-import { useEffect, useMemo, useState } from 'react';
-import { api } from '../../../shared/http/client';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-type Setor = { id: string; nome: string; slug: string };
-type Perfil = { id: string; nome: string | null; email: string | null; setorId: string | null };
+import {
+  Box,
+  Container,
+  Paper,
+  Typography,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Button,
+  Alert,
+  CircularProgress,
+  Stack,
+} from '@mui/material';
+import { getOptions, getProfile, saveProfile, Sector } from '../services/api';
 
 export default function ProfilePage() {
   const nav = useNavigate();
+
+  const [nome, setNome] = useState('');
+  const [email, setEmail] = useState('');
+  const [setorId, setSetorId] = useState<string | ''>('');
+  const [sectors, setSectors] = useState<Sector[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [setores, setSetores] = useState<Setor[]>([]);
-  const [form, setForm] = useState<{ nome: string; email: string; setorId: string | '' }>({
-    nome: '',
-    email: '',
-    setorId: '',
-  });
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancel = false;
+    let alive = true;
     (async () => {
       try {
-        // meta de setores
-        const meta = await api.get<{ setores: Setor[] }>('/profile/meta');
-        if (!cancel) setSetores(meta.setores ?? []);
+        setLoading(true);
+        const [opts, prof] = await Promise.all([getOptions(), getProfile()]);
+        if (!alive) return;
 
-        // dados do perfil
-        const me = await api.get<{ perfil: Perfil }>('/profile/me');
-        if (!cancel && me.perfil) {
-          setForm({
-            nome: me.perfil.nome ?? '',
-            email: me.perfil.email ?? '',
-            setorId: me.perfil.setorId ?? '',
-          });
+        setSectors(opts.sectors ?? []);
+        if (prof) {
+          setNome(prof.nome ?? '');
+          setEmail(prof.email ?? '');
+          setSetorId(prof.setorId ?? '');
         }
-      } catch (e) {
-        console.error('[Profile] falha ao carregar', e);
+      } catch {
+        if (alive) setError('Falha ao carregar seu perfil.');
       } finally {
-        if (!cancel) setLoading(false);
+        if (alive) setLoading(false);
       }
     })();
-    return () => { cancel = true; };
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  const canSave = useMemo(() => {
-    if (!form.nome?.trim()) return false;
-    if (!form.email?.trim()) return false;
-    if (!form.setorId) return false;
-    return true;
-  }, [form]);
-
-  const onSubmit = async (e: React.FormEvent) => {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!canSave) return;
     setSaving(true);
+    setError(null);
     try {
-      await api.put('/profile/update', {
-        nome: form.nome.trim(),
-        email: form.email.trim(),
-        setorId: form.setorId,
+      await saveProfile({
+        nome: nome.trim(),
+        email: email.trim(),
+        setorId: setorId || null,
       });
       nav('/app', { replace: true });
-    } catch (e) {
-      console.error('[Profile] salvar falhou', e);
-      alert('Não foi possível salvar seu perfil agora.');
+    } catch {
+      setError('Não foi possível salvar seu perfil.');
     } finally {
       setSaving(false);
     }
-  };
+  }
 
-  if (loading) return <div style={{ padding: 24 }}>Carregando perfil…</div>;
+  if (loading) {
+    return (
+      <Box sx={{ minHeight: '70vh', display: 'grid', placeItems: 'center' }}>
+        <Stack spacing={2} alignItems="center">
+          <CircularProgress />
+          <Typography variant="body2" color="text.secondary">
+            Carregando…
+          </Typography>
+        </Stack>
+      </Box>
+    );
+  }
 
   return (
-    <div style={{ maxWidth: 520, margin: '40px auto', padding: 16 }}>
-      <h1 style={{ marginBottom: 16 }}>Complete seu perfil</h1>
-      <form onSubmit={onSubmit}>
-        <div style={{ marginBottom: 12 }}>
-          <label>Nome</label>
-          <input
-            value={form.nome}
-            onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))}
-            className="input"
-            required
-          />
-        </div>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', display: 'flex', alignItems: 'center' }}>
+      <Container maxWidth="sm">
+        <Paper elevation={6} sx={{ p: 4, borderRadius: 3 }}>
+          <Typography variant="h4" fontWeight={700} gutterBottom>
+            Complete seu perfil
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
+            Essas informações ajudam a personalizar sua experiência.
+          </Typography>
 
-        <div style={{ marginBottom: 12 }}>
-          <label>E-mail</label>
-          <input
-            type="email"
-            value={form.email}
-            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            className="input"
-            required
-          />
-        </div>
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
+          )}
 
-        <div style={{ marginBottom: 16 }}>
-          <label>Setor</label>
-          <select
-            value={form.setorId}
-            onChange={(e) => setForm((f) => ({ ...f, setorId: e.target.value }))}
-            required
-          >
-            <option value="">Selecione…</option>
-            {setores.map((s) => (
-              <option key={s.id} value={s.id}>{s.nome}</option>
-            ))}
-          </select>
-        </div>
+          <Box component="form" onSubmit={onSubmit} noValidate>
+            <TextField
+              label="Nome completo"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              fullWidth
+              required
+              margin="normal"
+              placeholder="Seu nome"
+              autoComplete="name"
+            />
 
-        <button type="submit" disabled={!canSave || saving}>
-          {saving ? 'Salvando…' : 'Salvar e continuar'}
-        </button>
-      </form>
-    </div>
+            <TextField
+              label="E-mail"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              fullWidth
+              required
+              margin="normal"
+              placeholder="voce@empresa.com"
+              autoComplete="email"
+            />
+
+            <FormControl fullWidth margin="normal">
+              <InputLabel id="setor-label">Setor</InputLabel>
+              <Select
+                labelId="setor-label"
+                label="Setor"
+                value={setorId}
+                onChange={(e) => setSetorId(e.target.value as string)}
+                displayEmpty
+              >
+                <MenuItem value="">
+                  <em>Selecione…</em>
+                </MenuItem>
+                {sectors.map((s) => (
+                  <MenuItem key={s.id} value={s.id}>
+                    {s.nome}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 3 }}>
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                disabled={saving}
+                fullWidth
+              >
+                {saving ? 'Salvando…' : 'Salvar'}
+              </Button>
+              <Button
+                variant="text"
+                size="large"
+                color="inherit"
+                disabled={saving}
+                onClick={() => nav('/app')}
+                fullWidth
+              >
+                Cancelar
+              </Button>
+            </Stack>
+          </Box>
+        </Paper>
+      </Container>
+    </Box>
   );
 }
