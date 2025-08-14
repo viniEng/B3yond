@@ -36,8 +36,8 @@ export const Navbar: React.FC = () => {
       position="static"
       sx={{
         backgroundColor: '#001769',
-        borderBottom: '2px solid #2C3E71',
-        boxShadow: 'none' // remove sombra padrão
+        borderBottom: '1px solid #2C3E71',
+        boxShadow: 'none'
       }}
     >
       <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
