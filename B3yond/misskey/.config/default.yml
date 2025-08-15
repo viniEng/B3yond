@@ -1,0 +1,19 @@
+# misskey/.config/default.yml
+url: "http://127.0.0.1:3001"
+port: 3000
+hostname: "127.0.0.1"
+id: "aid"    
+
+db:
+  host: "misskey-db"
+  port: 5432
+  db: "misskey_db"
+  user: "misskey"
+  pass: "misskey_pass"
+
+redis:
+  host: "misskey-redis"
+  port: 6379
+
+# pode manter isso
+signToActivityPubGet: false
