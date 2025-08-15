@@ -74,6 +74,18 @@ services:
       CHOKIDAR_USEPOLLING: "true"
     command: sh -lc "npm install && npm run dev -- --host 0.0.0.0"
 
+  migrate:
+    build:
+      context: ./backend
+      target: build          # <- usa a stage com devDependencies
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - db
+    command: sh -lc "npx sequelize-cli db:migrate"
+
 volumes:
   pgdata:
   misskey_pg:

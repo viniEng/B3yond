@@ -1,0 +1,37 @@
+import { DataTypes, Model, Optional } from 'sequelize';
+import { sequelize } from '../../../core/db/sequelize';
+import { User } from '../domain/User';
+
+interface UserCreationAttributes extends Optional<User, 'id'> {}
+
+export class UserModel
+  extends Model<User, UserCreationAttributes>
+  implements User
+{
+  public id!: string;
+  public name!: string;
+  public email!: string;
+}
+
+UserModel.init(
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
+  },
+  {
+    sequelize,
+    tableName: 'Users',
+  }
+);
