@@ -1,0 +1,12 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #0b1020; color: #e6e8ef; }
+main { max-width: 720px; margin: 40px auto; padding: 16px; }
+.card { background: #121a33; border: 1px solid #1f2a4d; border-radius: 14px; padding: 16px; }
+.field { display: grid; gap: 6px; margin: 10px 0; }
+input { padding: 10px 12px; border-radius: 10px; border: 1px solid #33406b; background: #0e1731; color: #e6e8ef; }
+button { padding: 10px 14px; border-radius: 10px; border: 1px solid #3a58aa; background: #274aa4; color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.auth .tabs { display: flex; gap: 8px; margin: 12px 0 16px; }
+.auth .tabs > button { background: #161f3a; border: 1px solid #2a3869; }
+.auth .tabs > button.active { background: #274aa4; border-color: #3a58aa; }
+.hint { opacity: .8; font-size: .9rem; }
+code { background: #0e1731; border: 1px solid #22305b; padding: 2px 6px; border-radius: 8px; }
