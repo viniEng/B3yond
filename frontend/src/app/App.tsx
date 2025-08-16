@@ -6,9 +6,10 @@ import ProfilePage from '../features/profile/pages/ProfilePage';
 import RequireAuth from '../features/auth/components/RequireAuth';
 import ProfileGate from '../features/profile/components/ProfileGate';
 import SignupPage from '../features/auth/pages/Signup';
+import NovaIniciativaPage from '../features/iniciativas/pages/CadastroIniciativas'
+import DetalheIniciativaPage from '../features/iniciativas/pages/DetalheIniciativa';
+import InitivativePage from '../features/iniciativas/pages/MinhasIniciativas';
 
-
-// MUI
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 
 const theme = createTheme({
@@ -28,7 +29,7 @@ const theme = createTheme({
 
 const router = createBrowserRouter([
   {
-    element: <RootLayout />, // AuthProvider fica dentro do RootLayout
+    element: <RootLayout />, 
     children: [
       { path: '/', element: <Navigate to="/app" replace /> },
       { path: '/login', element: <LoginPage /> },
@@ -39,6 +40,36 @@ const router = createBrowserRouter([
           <RequireAuth>
             <ProfileGate>
               <HomePage />
+            </ProfileGate>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/iniciativas',
+        element: (
+          <RequireAuth>
+            <ProfileGate>
+              <InitivativePage />
+            </ProfileGate>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/iniciativas/nova',
+        element: (
+          <RequireAuth>
+            <ProfileGate>
+              <NovaIniciativaPage />
+            </ProfileGate>
+          </RequireAuth>
+        ),
+      }, 
+      {
+        path: '/iniciativas/:id',
+        element: (
+          <RequireAuth>
+            <ProfileGate>
+              <DetalheIniciativaPage />
             </ProfileGate>
           </RequireAuth>
         ),
