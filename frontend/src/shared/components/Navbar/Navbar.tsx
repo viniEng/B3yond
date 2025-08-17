@@ -19,7 +19,7 @@ export const Navbar: React.FC = () => {
   const navLinks = [
     { label: 'Home',          to: '/app' },
     { label: 'Iniciativas',   to: '/iniciativas' },
-    { label: 'Fórum de ideias', to: '/forum' },
+    { label: 'Fórum de ideias', to: '/forum ideias' },
     { label: 'Minhas contribuições', to: '/minhas-contribuicoes' },
   ];
 

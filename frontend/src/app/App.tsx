@@ -9,6 +9,7 @@ import SignupPage from '../features/auth/pages/Signup';
 import NovaIniciativaPage from '../features/iniciativas/pages/CadastroIniciativas'
 import DetalheIniciativaPage from '../features/iniciativas/pages/DetalheIniciativa';
 import InitivativePage from '../features/iniciativas/pages/MinhasIniciativas';
+import IdeasPage from '../features/ideias/pages/IdeasPage';
 
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 
@@ -70,6 +71,16 @@ const router = createBrowserRouter([
           <RequireAuth>
             <ProfileGate>
               <DetalheIniciativaPage />
+            </ProfileGate>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/forum ideias',
+        element: (
+          <RequireAuth>
+            <ProfileGate>
+              <IdeasPage />
             </ProfileGate>
           </RequireAuth>
         ),
