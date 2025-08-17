@@ -13,7 +13,7 @@ export const TextContent: React.FC<TextContentProps> = ({ title, description }) 
         {title}
       </Typography>
 
-      <Typography variant="body1" sx={{ mb: 1 }}>
+      <Typography variant="body1" sx={{ mb: 1, mt: 1}}>
         {description}
       </Typography>
     </Box>
