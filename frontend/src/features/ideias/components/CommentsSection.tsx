@@ -2,7 +2,6 @@ import {
   Box,
   Typography,
   IconButton ,
-  Avatar,
   TextField,
   CardContent,
 } from "@mui/material";
@@ -43,7 +42,7 @@ export default function CommentsSection({ comments }: { comments: Comment[] }) {
               <IconButton
                 size="small"
                 onClick={() => setText("")}
-                sx={{ alignSelf: "flex-end", pl: 3 }}
+                sx={{ alignSelf: "flex-end", ml: 3 }}
               >
                 <SendIcon fontSize="small" />
               </IconButton>
