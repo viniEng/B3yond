@@ -1,20 +1,21 @@
-import { useAuth } from '../../features/auth';
+import React from 'react';
+import { Box } from '@mui/material';
+import { Navbar } from '../../shared/components/Navbar';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { InitiativesSection } from '../../shared/components/Home/InitiativesSection';
+import { IdeasSection } from '../../shared/components/Home/IdeasSection';
+import { InnovatorsSection } from '../../shared/components/Home/InnovatorsSection';
 
-export default function AppHome() {
-  const { user, signOut, refresh } = useAuth();
-  if (user === undefined) return <p>Carregando…</p>;
+const AppHome: React.FC = () => {
   return (
-    <main>
-      {user ? (
-        <>
-          <h2>Bem-vindo, {user.nome}</h2>
-          <p>ID: {user.id}</p>
-          <button onClick={refresh}>Recarregar</button>
-          <button onClick={signOut}>Sair</button>
-        </>
-      ) : (
-        <p>Sem sessão. Vá para /auth.</p>
-      )}
-    </main>
+    <Box>
+      <Navbar />
+      <PageHeader />
+      <InitiativesSection />
+      <IdeasSection />
+      <InnovatorsSection />
+    </Box>
   );
-}
+};
+
+export default AppHome;

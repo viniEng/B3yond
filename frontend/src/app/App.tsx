@@ -28,7 +28,7 @@ const theme = createTheme({
 
 const router = createBrowserRouter([
   {
-    element: <RootLayout />, // AuthProvider fica dentro do RootLayout
+    element: <RootLayout />, 
     children: [
       { path: '/', element: <Navigate to="/app" replace /> },
       { path: '/login', element: <LoginPage /> },
@@ -36,19 +36,19 @@ const router = createBrowserRouter([
       {
         path: '/app',
         element: (
-          <RequireAuth>
-            <ProfileGate>
+          //<RequireAuth>
+            //<ProfileGate>
               <HomePage />
-            </ProfileGate>
-          </RequireAuth>
+            //</ProfileGate>
+          //</RequireAuth>
         ),
       },
       {
         path: '/profile',
         element: (
-          <RequireAuth>
+          //<RequireAuth>
             <ProfilePage />
-          </RequireAuth>
+          //</RequireAuth>
         ),
       },
     ],

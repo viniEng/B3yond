@@ -10,21 +10,20 @@ export const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { path: '/', element: <Navigate to="/app" replace /> },
-      { path: '/login', element: <LoginPage /> },
       {
         path: '/app',
         element: (
-          <RequireAuth>
+          //<RequireAuth>
             <HomePage />
-          </RequireAuth>
+          //</RequireAuth>
         ),
       },
       {
         path: '/profile',
         element: (
-          <RequireAuth>
+          //<RequireAuth>
             <ProfilePage />
-          </RequireAuth>
+          //</RequireAuth>
         ),
       },
     ],
