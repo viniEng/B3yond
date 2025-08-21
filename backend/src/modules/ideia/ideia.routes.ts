@@ -50,136 +50,160 @@ const CreateSchema = z.object({
 });
 
 async function ensureIdeaMirrored(ideiaId: string) {
-  // 1) Lê a ideia
-  const [rows]: any = await sequelize.query(
-    `select i.id, i.titulo, i.descricao, i.categoria,
-            i.misskey_nota_raiz_id, i.misskey_url, i.autor_usuario_id
-       from ideia i
-      where i.id = :id
-      limit 1`,
-    { replacements: { id: ideiaId } }
-  );
-  const idea = rows?.[0];
-  if (!idea) throw new Error('not_found');
-
-  // 2) Já está espelhada?
-  if (idea.misskey_nota_raiz_id) {
-    return {
-      noteId: String(idea.misskey_nota_raiz_id),
-      url: idea.misskey_url ? String(idea.misskey_url) : null,
-    };
-  }
-
-  // 3) Credenciais do AUTOR
-  const [acctRows]: any = await sequelize.query(
-    `select host, access_token
-       from conta_misskey
-      where usuario_id = :uid
-      limit 1`,
-    { replacements: { uid: idea.autor_usuario_id } }
-  );
-  const acct = acctRows?.[0];
-  if (!acct?.access_token) {
-    const err: any = new Error('author_no_token');
-    err.code = 'author_no_token';
-    throw err;
-  }
-
-  // 4) Bases
-  const apiBase =
-    (acct.host && String(acct.host).trim()) ||
-    env.MISSKEY_API_BASE_INTERNAL ||
-    env.MISSKEY_ORIGIN;
-
-  const publicBase = env.MISSKEY_PUBLIC_ORIGIN || env.MISSKEY_ORIGIN;
-
-  // 5) Publica a nota raiz
-  const text = `**${idea.titulo}**\n\n${idea.descricao || ''}`;
-
-  let created: { id: string };
-  try {
-    created = await createNote(apiBase, acct.access_token, text, {
-      visibility: 'public',
-      tags: idea.categoria ? [idea.categoria] : undefined,
+    // 1) Lê a ideia
+    const [rows]: any = await sequelize.query(
+      `select i.id, i.titulo, i.descricao, i.categoria,
+              i.misskey_nota_raiz_id, i.misskey_url, i.autor_usuario_id
+         from ideia i
+        where i.id = :id
+        limit 1`,
+      { replacements: { id: String(ideiaId) } }
+    );
+    const idea = rows?.[0];
+    if (!idea) throw new Error('not_found');
+  
+    // 2) Já está espelhada?
+    if (idea.misskey_nota_raiz_id) {
+      return {
+        noteId: String(idea.misskey_nota_raiz_id),
+        url: idea.misskey_url ? String(idea.misskey_url) : null,
+      };
+    }
+  
+    // 3) Credenciais do AUTOR
+    const [acctRows]: any = await sequelize.query(
+      `select host, access_token
+         from conta_misskey
+        where usuario_id = :uid
+        limit 1`,
+      { replacements: { uid: String(idea.autor_usuario_id) } }
+    );
+    const acct = acctRows?.[0];
+    if (!acct?.access_token) {
+      const err: any = new Error('author_no_token');
+      err.code = 'author_no_token';
+      throw err;
+    }
+  
+    // 4) Bases
+    const apiBase =
+      (acct.host && String(acct.host).trim()) ||
+      env.MISSKEY_API_BASE_INTERNAL ||
+      env.MISSKEY_ORIGIN;
+    const publicBase = env.MISSKEY_PUBLIC_ORIGIN || env.MISSKEY_ORIGIN;
+  
+    // 5) Publica a nota raiz
+    const text = `**${idea.titulo}**\n\n${idea.descricao || ''}`;
+  
+    let noteId: string;
+    try {
+      const created = await createNote(apiBase, acct.access_token, text, {
+        visibility: 'public',
+        tags: idea.categoria ? [idea.categoria] : undefined,
+      });
+  
+      // ASSERT forte — evita seguir sem id e evita objeto replacements incompleto
+      noteId = String(created?.id || '').trim();
+      if (!noteId) {
+        throw new Error('missing_note_id');
+      }
+    } catch (e: any) {
+      console.error('[ensureIdeaMirrored] createNote failed', {
+        msg: e?.message,
+        status: e?.response?.status ?? e?.status,
+        data: e?.response?.data ?? e?.data,
+        apiBase,
+      });
+      throw e;
+    }
+  
+    const url = noteUrl(publicBase, noteId);
+  
+    // Log de sanidade antes do UPDATE (ajuda a depurar caso volte algum erro de replacements)
+    console.log('[ensureIdeaMirrored] update replacements =>', {
+      id: String(ideiaId),
+      noteId,
+      url,
     });
-  } catch (e: any) {
-    console.error('[ensureIdeaMirrored] createNote failed', {
-      msg: e?.message,
-      status: e?.response?.status,
-      data: e?.response?.data,
-      apiBase,
-    });
-    throw e;
+  
+    await sequelize.query(
+      `update ideia
+          set misskey_nota_raiz_id = :noteId,
+              misskey_url          = :url,
+              atualizado_em        = now()
+        where id = :id`,
+      {
+        replacements: {
+          id: String(ideiaId),
+          noteId,
+          url,
+        },
+      }
+    );
+  
+    return { noteId, url };
   }
 
-  // 6) Valida id antes de atualizar
-  const noteId = created?.id;
-  if (!noteId || typeof noteId !== 'string') throw new Error('missing_note_id');
-
-  const url = noteUrl(publicBase, noteId);
-
-  await sequelize.query(
-    `update ideia
-        set misskey_nota_raiz_id = :noteId,
-            misskey_url          = :url,
-            atualizado_em        = now()
-      where id = :id`,
-    { replacements: { id: String(ideiaId), noteId, url } }
-  );
-
-  return { noteId, url };
-}
-
-ideiasRouter.post('/', async (req, res) => {
-  const userId = uidFromCookie(req);
-  if (!userId) return res.status(401).json({ error: 'unauthorized' });
-
-  const parsed = CreateSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: 'invalid_body' });
-  const b = parsed.data;
-
-  let misskeyId: string | null = null;
-  let misskeyLink: string | null = null;
-  const publicBase = env.MISSKEY_PUBLIC_ORIGIN || env.MISSKEY_ORIGIN;
-
-  try {
+  ideiasRouter.post('/', async (req, res) => {
+    const userId = uidFromCookie(req);
+    if (!userId) return res.status(401).json({ error: 'unauthorized' });
+  
+    const parsed = CreateSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'invalid_body' });
+    const b = parsed.data;
+  
+    // 1) EXIGE MiAuth do autor (sem isso, nada de ideia)
     const acct = await getAccountAuth(userId);
-    if (acct) {
-      const text = `**${b.titulo}**\n\n${b.descricao ?? ''}`;
+    if (!acct) {
+      return res.status(403).json({ error: 'no_misskey_account' });
+    }
+  
+    // 2) Publica a nota raiz no Misskey
+    const text = `**${b.titulo}**\n\n${b.descricao ?? ''}`;
+    let noteId: string;
+    try {
       const note = await createNote(acct.host, acct.token, text, {
         visibility: 'public',
         tags: b.categoria ? [b.categoria] : undefined,
       });
-      misskeyId = note.id;
-      misskeyLink = noteUrl(publicBase, note.id);
+      noteId = String(note?.id || '').trim();
+      if (!noteId) throw new Error('missing_note_id');
+    } catch (e: any) {
+      console.error('[ideias] createNote failed', {
+        msg: e?.message,
+        status: e?.status ?? e?.response?.status,
+        data: e?.data ?? e?.response?.data,
+      });
+      return res.status(502).json({ error: 'misskey_create_failed' });
     }
-  } catch (e) {
-    console.warn('[ideias] Misskey espelho falhou:', (e as Error).message);
-  }
-
-  const [rows]: any = await sequelize.query(
-    `
-    insert into ideia
-      (id, titulo, descricao, categoria, autor_usuario_id,
-       misskey_nota_raiz_id, misskey_url, criado_em, atualizado_em)
-    values
-      (gen_random_uuid(), :titulo, :descricao, :categoria, :autorId, :misskeyId, :misskeyLink, now(), now())
-    returning id
-    `,
-    {
-      replacements: {
-        titulo: b.titulo,
-        descricao: b.descricao || null,
-        categoria: b.categoria || null,
-        autorId: userId,
-        misskeyId,
-        misskeyLink,
-      },
-    }
-  );
-
-  return res.status(201).json({ id: rows?.[0]?.id, mirrored: !!misskeyId });
-});
+  
+    // 3) Monta URL pública e insere com placeholders nomeados
+    const publicBase = env.MISSKEY_PUBLIC_ORIGIN || env.MISSKEY_ORIGIN;
+    const misskeyLink = noteUrl(publicBase, noteId);
+  
+    const [rows]: any = await sequelize.query(
+      `
+      insert into ideia
+        (id, titulo, descricao, categoria, autor_usuario_id,
+         misskey_nota_raiz_id, misskey_url, criado_em, atualizado_em)
+      values
+        (gen_random_uuid(), :titulo, :descricao, :categoria, :autorId, :noteId, :misskeyLink, now(), now())
+      returning id
+      `,
+      {
+        replacements: {
+          titulo: b.titulo,
+          descricao: b.descricao || null,
+          categoria: b.categoria || null,
+          autorId: userId,
+          noteId,
+          misskeyLink,
+        },
+      }
+    );
+  
+    return res.status(201).json({ id: rows?.[0]?.id, mirrored: true });
+  });
 
 /* ------------------------------------------
  * GET /ideias  (feed geral com filtros)
