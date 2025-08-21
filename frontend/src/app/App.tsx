@@ -77,7 +77,7 @@ const router = createBrowserRouter([
         ),
       },
             {
-        path: '/gerenciar portifolio',
+        path: '/gerenciar-portifolio',
         element: (
           
             <GerenciarPortifolio />
@@ -85,7 +85,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/gerenciar portifolio/gerenciar iniciativas',
+        path: '/gerenciar-portifolio/gerenciar-iniciativas',
         element: (
           
             <GestaoIniciativas />

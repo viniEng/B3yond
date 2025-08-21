@@ -104,6 +104,19 @@ export default function GestaoIniciativas() {
     return matchesSearch && matchesCategory && matchesStatus && matchesKpis && matchesDate;
   });
 
+  function slugify(text: string) {
+    return text
+        .toLowerCase()
+        .normalize("NFD") // remove acentos
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/[^\w\-]+/g, "")
+        .replace(/\-\-+/g, "-")
+        .replace(/^-+/, "")
+        .replace(/-+$/, "");
+    }
+
+
   return (
     <>
       <PageHeader />
@@ -141,7 +154,7 @@ export default function GestaoIniciativas() {
                         key={initiative.id}
                         hover
                         sx={{ cursor: "pointer" }}
-                        onClick={() => navigate(`/gerenciar portifolio/gerenciar iniciativas/${initiative.title}`)}
+                        onClick={() => navigate(`/gerenciar-portifolio/gerenciar-iniciativas/${slugify(initiative.title)}?id=${initiative.id}`)}
                         >
                         <TableCell>{initiative.submissionDate}</TableCell>
                         <TableCell>
