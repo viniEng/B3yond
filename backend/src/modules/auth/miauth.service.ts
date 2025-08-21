@@ -17,16 +17,23 @@ export class MiAuthService {
     const sessionId = randomUUID().replace(/-/g, '');
     const callback = `${env.API_ORIGIN}/auth/misskey/callback`;
 
-    const perms = (env.MIAPP_PERMISSIONS || []).join(',');
+    // Lê do .env e garante UMA string "a,b,c"
+    const permsCsv = String(env.MIAPP_PERMISSIONS || '')
+      .split(/[,\s]+/)
+      .filter(Boolean)
+      .join(',');
+
     const url =
       `${env.MISSKEY_ORIGIN}/miauth/${sessionId}` +
       `?name=${encodeURIComponent(env.MIAPP_NAME)}` +
       (env.MIAPP_ICON ? `&icon=${encodeURIComponent(env.MIAPP_ICON)}` : '') +
       `&callback=${encodeURIComponent(callback)}` +
-      (perms ? `&permission=${encodeURIComponent(perms)}` : '');
+      (permsCsv ? `&permission=${encodeURIComponent(permsCsv)}` : '');
+
+    console.log('[MiAuth] permission CSV =>', permsCsv);
+    console.log('[MiAuth] URL =>', url);
 
     const exp = new Date(Date.now() + 10 * 60 * 1000);
-
     await sequelize.query(
       `insert into sessao_miauth (session_id, status, expira_em, usuario_id)
        values ($1, 'pendente', $2, $3)`,
