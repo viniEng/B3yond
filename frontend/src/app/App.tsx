@@ -18,6 +18,10 @@ import GestaoIniciativas from '../features/iniciativas/pages/GestaoIniciativas';
 import GerenciarPortifolio from '../features/iniciativas/pages/GerenciarPortifolio';
 import GerenciarPorIniciativa from '../features/iniciativas/pages/GerenciarPorIniciativa';
 
+import MyAchievementsPage from "../features/gamificacao/pages/MyAchievementsPage";
+
+
+
 const theme = createTheme({
   palette: { mode: 'light' },
   shape: { borderRadius: 12 },
@@ -41,7 +45,8 @@ const router = createBrowserRouter([
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <SignupPage /> }, 
       { path: '/forum', element: <IdeasFeedPage />}, 
-      { path: '/ideias/:id', element: <IdeaDetailPage />}, 
+      { path: '/ideias/:id', element: <IdeaDetailPage />},  
+      { path: '/profile', element: <MyAchievementsPage />}, 
       {
         path: '/app',
         element: (
