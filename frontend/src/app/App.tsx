@@ -11,6 +11,8 @@ import DetalheIniciativaPage from '../features/iniciativas/pages/DetalheIniciati
 import InitivativePage from '../features/iniciativas/pages/MinhasIniciativas';
 
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
+import GestaoIniciativas from '../features/iniciativas/pages/GestaoIniciativas';
+import GerenciarPortifolio from '../features/iniciativas/pages/GerenciarPortifolio';
 
 const theme = createTheme({
   palette: { mode: 'light' },
@@ -37,49 +39,57 @@ const router = createBrowserRouter([
       {
         path: '/app',
         element: (
-          <RequireAuth>
-            <ProfileGate>
+          
               <HomePage />
-            </ProfileGate>
-          </RequireAuth>
+            
         ),
       },
       {
         path: '/iniciativas',
         element: (
-          <RequireAuth>
-            <ProfileGate>
+          
               <InitivativePage />
-            </ProfileGate>
-          </RequireAuth>
+            
         ),
       },
       {
         path: '/iniciativas/nova',
         element: (
-          <RequireAuth>
-            <ProfileGate>
+          
               <NovaIniciativaPage />
-            </ProfileGate>
-          </RequireAuth>
+            
         ),
       }, 
       {
         path: '/iniciativas/:id',
         element: (
-          <RequireAuth>
-            <ProfileGate>
+          
               <DetalheIniciativaPage />
-            </ProfileGate>
-          </RequireAuth>
+            
         ),
       },
       {
         path: '/profile',
         element: (
-          <RequireAuth>
+          
             <ProfilePage />
-          </RequireAuth>
+         
+        ),
+      },
+            {
+        path: '/gerenciar portifolio',
+        element: (
+          
+            <GerenciarPortifolio />
+         
+        ),
+      },
+      {
+        path: '/gerenciar portifolio/gerenciar iniciativas',
+        element: (
+          
+            <GestaoIniciativas />
+         
         ),
       },
     ],
