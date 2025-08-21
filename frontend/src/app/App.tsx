@@ -13,6 +13,7 @@ import InitivativePage from '../features/iniciativas/pages/MinhasIniciativas';
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 import GestaoIniciativas from '../features/iniciativas/pages/GestaoIniciativas';
 import GerenciarPortifolio from '../features/iniciativas/pages/GerenciarPortifolio';
+import GerenciarPorIniciativa from '../features/iniciativas/pages/GerenciarPorIniciativa';
 
 const theme = createTheme({
   palette: { mode: 'light' },
@@ -89,6 +90,14 @@ const router = createBrowserRouter([
         element: (
           
             <GestaoIniciativas />
+         
+        ),
+      },
+            {
+        path: '/gerenciar-portifolio/gerenciar-iniciativas/:title',
+        element: (
+          
+            <GerenciarPorIniciativa />
          
         ),
       },
