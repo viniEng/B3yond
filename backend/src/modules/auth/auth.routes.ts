@@ -87,16 +87,34 @@ authRouter.get('/misskey/callback', async (req, res) => {
     usuarioId = ins?.[0]?.id;
   }
 
-  // upsert conta_misskey e (no nosso caso) queremos garantir que vincule ao usuarioId
+  const apiHostToSave =
+  (u.host && u.host.trim()) || // remoto: vem com domínio
+  env.MISSKEY_API_BASE_INTERNAL || // local: usamos a base interna para API
+  env.MISSKEY_ORIGIN;
+
   await sequelize.query(
-    `insert into conta_misskey (id, usuario_id, misskey_user_id, username, host, avatar_url, criado_em)
-     values (gen_random_uuid(), $1, $2, $3, $4, $5, now())
-     on conflict (misskey_user_id) do update
-       set username=excluded.username,
-           host=excluded.host,
-           avatar_url=excluded.avatar_url,
-           usuario_id=excluded.usuario_id`,
-    { bind: [usuarioId, u.id, u.username, u.host ?? null, u.avatarUrl ?? null] }
+    `insert into conta_misskey (
+      id, usuario_id, misskey_user_id, username, host, avatar_url, access_token, criado_em
+    )
+    values (
+      gen_random_uuid(), $1, $2, $3, $4, $5, $6, now()
+    )
+    on conflict (misskey_user_id) do update
+      set username      = excluded.username,
+          host          = excluded.host,
+          avatar_url    = excluded.avatar_url,
+          usuario_id    = excluded.usuario_id,
+          access_token  = excluded.access_token`,
+    {
+      bind: [
+        usuarioId,
+        u.id,
+        u.username,
+        apiHostToSave,               // <<< AQUI o host salvo passa a ser uma base de API válida
+        u.avatarUrl ?? null,
+        result.token,
+      ],
+    }
   );
 
   const jwt = issueJwt(usuarioId!);

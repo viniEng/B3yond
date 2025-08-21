@@ -7,6 +7,7 @@ import { env } from '../config/env';
 import { authRouter } from '../../modules/auth/auth.routes';
 import { profileRouter } from '../../modules/profile/http/routes';
 import { iniciativasRouter } from '../../modules/initiatives/iniciativa.routes';
+import { ideiasRouter } from '../../modules/ideia/ideia.routes';
 
 
 const app = express();
@@ -20,6 +21,8 @@ app.use('/auth', authRouter);
 app.use(profileRouter);           // /profile, /profile/options
 
 app.use('/iniciativas', iniciativasRouter);
+
+app.use('/ideias', ideiasRouter);
 
 
 app.listen(env.PORT, () => {

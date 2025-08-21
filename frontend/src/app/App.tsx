@@ -10,6 +10,9 @@ import NovaIniciativaPage from '../features/iniciativas/pages/CadastroIniciativa
 import DetalheIniciativaPage from '../features/iniciativas/pages/DetalheIniciativa';
 import InitivativePage from '../features/iniciativas/pages/MinhasIniciativas';
 
+import IdeasFeedPage from "../features/ideias/pages/IdeasFeedPage";
+import IdeaDetailPage from "../features/ideias/pages/IdeaDetailPage";
+
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 
 const theme = createTheme({
@@ -34,6 +37,8 @@ const router = createBrowserRouter([
       { path: '/', element: <Navigate to="/app" replace /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <SignupPage /> }, 
+      { path: '/forum', element: <IdeasFeedPage />}, 
+      { path: '/ideias/:id', element: <IdeaDetailPage />}, 
       {
         path: '/app',
         element: (

@@ -10,6 +10,7 @@ const EnvSchema = z.object({
   API_ORIGIN: z.string().url(),
   APP_ORIGIN: z.string().url(),
   MISSKEY_ORIGIN: z.string().url(),
+  MISSKEY_PUBLIC_ORIGIN: z.string().url(),
   MISSKEY_API_BASE_INTERNAL: z.string().url().optional(),
 
   JWT_SECRET: z.string().min(32).transform((s) => s.trim()),
