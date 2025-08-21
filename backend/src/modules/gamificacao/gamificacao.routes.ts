@@ -259,7 +259,8 @@ gamificacaoRouter.get("/ranking", async (req, res) => {
           rank() over (order by pontos desc, nome asc) as pos
         from contrib
       )
-    select pos, pontos, ideias, ${iniciativasSelect} as iniciativas, comentarios
+    -- AQUI É A MUDANÇA: usar a COLUNA 'iniciativas' já presente em 'ranked'
+    select pos, pontos, ideias, iniciativas, comentarios
       from ranked
      where user_id = $1
      limit 1

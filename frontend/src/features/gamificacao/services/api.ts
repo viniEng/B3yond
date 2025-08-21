@@ -1,6 +1,7 @@
+// features/gamificacao/services/api.ts
 import { api } from "../../../shared/http/client";
 
-/** Shape usado no app (o que seus componentes esperam) */
+/** ========= Conquistas ========= */
 export type Achievement = {
   key: string;
   title: string;
@@ -11,15 +12,14 @@ export type Achievement = {
   icon?: string | null;
 };
 
-/** Shape que pode vir do backend (flexível) */
 type RawAchievement = {
   id?: string;
   key?: string;
   title?: string;
   description?: string;
-  unlockedAt?: string | null; // nome usado no seu backend
-  achievedAt?: string | null; // fallback
-  achieved?: boolean;         // fallback
+  unlockedAt?: string | null;
+  achievedAt?: string | null;
+  achieved?: boolean;
   progress?: { current: number; target: number } | null;
   icon?: string | null;
 };
@@ -40,14 +40,58 @@ function normalize(raw: RawAchievement, idx: number): Achievement {
   };
 }
 
-/** GET /gamification/me/achievements  -> sempre devolve Achievement[] */
 export async function obterMinhasConquistas(): Promise<Achievement[]> {
   const res = await api.get<any>("/gamification/me/achievements");
-
-  // aceita { achievements: [...] } ou { items: [...] } ou um array direto
   const list: RawAchievement[] = Array.isArray(res)
     ? res
     : res?.achievements ?? res?.items ?? [];
-
   return (Array.isArray(list) ? list : []).map(normalize);
+}
+
+/** ========= Ideias mais relevantes ========= */
+export type TopIdea = {
+  id: string;
+  title: string;
+  description: string;
+  author: {
+    name: string | null;
+    username: string | null;
+    avatarUrl: string | null;
+  };
+  stats: { likes: number; comments: number; score: number };
+};
+
+export async function listarTopIdeias(limit = 6, weightComment = 2) {
+  const qs = new URLSearchParams({
+    limit: String(limit),
+    weightComment: String(weightComment), // <-- nome que o back espera
+  });
+  const r = await api.get<{ items: TopIdea[] }>(
+    `/gamification/top-ideas?${qs.toString()}`
+  );
+  return r.items ?? [];
+}
+
+/** ========= Ranking por contribuições ========= */
+export type RankingItem = {
+  userId: string;
+  name: string | null;
+  username: string | null;
+  avatarUrl: string | null;
+  points: number;
+  breakdown: { ideas: number; initiatives: number; comments: number };
+  position: number;
+};
+
+export type RankingResponse = {
+  ranking: RankingItem[];
+  me: {
+    position: number;
+    points: number;
+    breakdown: { ideas: number; initiatives: number; comments: number };
+  } | null;
+};
+
+export async function listarRankingContribuicoes(limit = 5): Promise<RankingResponse> {
+  return api.get<RankingResponse>(`/gamification/ranking?limit=${limit}`);
 }

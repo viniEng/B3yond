@@ -65,6 +65,11 @@ export async function obterIniciativa(id: string) {
   return r.item;
 }
 
+export async function listarIniciativasRecentes(limit = 4) {
+  const qs = new URLSearchParams({ page: "1", pageSize: String(limit) });
+  // se o seu endpoint já ordena por criado_em DESC, basta isso:
+  return api.get<{ items: InitiativeListItem[]; total: number }>(`/iniciativas?${qs.toString()}`);
+}
 
 export async function listarMinhasIniciativas(params: ListMineParams) {
     const qs = new URLSearchParams();
