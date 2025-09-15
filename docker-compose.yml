@@ -1,0 +1,93 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - '5432:5432'
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - db
+    command: node dist/core/http/server.js
+    ports:
+      - '3000:3000'
+
+  misskey-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: misskey
+      POSTGRES_PASSWORD: misskey_pass
+      POSTGRES_DB: misskey_db
+    volumes:
+      - misskey_pg:/var/lib/postgresql/data
+
+  misskey-redis:
+    image: redis:7
+    command: redis-server --appendonly yes
+    volumes:
+      - misskey_redis:/data
+
+  misskey:
+    image: misskey/misskey:latest
+    depends_on:
+      - misskey-db
+      - misskey-redis
+    env_file: ./misskey/.env
+    environment:
+      URL: http://localhost:3001
+      HOST: localhost
+      MISSKEY_URL: http://localhost:3001
+      MISSKEY_HOST: localhost
+      NODE_OPTIONS: --trace-uncaught
+    volumes:
+      - ./misskey/.config:/misskey/.config
+      - misskey_files:/misskey/files
+    ports:
+      - "3001:3000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./frontend:/app              # monta o código
+      - /app/node_modules            # volume anônimo para node_modules
+    depends_on:
+      - backend
+    environment:
+      # no Windows/WSL ajuda o Vite ver mudanças
+      CHOKIDAR_USEPOLLING: "true"
+    command: sh -lc "npm install && npm run dev -- --host 0.0.0.0"
+
+  migrate:
+    build:
+      context: ./backend
+      target: build          # <- usa a stage com devDependencies
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - db
+    command: sh -lc "npx sequelize-cli db:migrate"
+
+volumes:
+  pgdata:
+  misskey_pg:
+  misskey_redis:
+  misskey_files:
